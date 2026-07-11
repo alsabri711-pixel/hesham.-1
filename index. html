@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استبانة الذكاء الاصطناعي والمعلومات المحاسبية</title>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            color: #1a2a3a;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        /* header */
+        .header {
+            background: linear-gradient(135deg, #0b2a4a, #1a4a7a);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .header p {
+            opacity: 0.9;
+            margin-top: 8px;
+            font-size: 1rem;
+        }
+        .badge {
+            background: #ffc107;
+            color: #1a2a3a;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+        /* tabs */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #1a2a3a;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: 0.25s;
+            flex: 1 0 auto;
+            border: 1px solid #dee2e6;
+        }
+        .tab-btn:hover {
+            background: #e9edf2;
+            transform: translateY(-2px);
+        }
+        .tab-btn.active {
+            background: #1a4a7a;
+            color: white;
+            border-color: #1a4a7a;
+            box-shadow: 0 6px 14px rgba(26,74,122,0.3);
+        }
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 24px;
+            padding: 25px 30px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* survey questions */
+        .question-block {
+            background: #f8faff;
+            border-radius: 16px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+            border-right: 6px solid #1a4a7a;
+        }
+        .question-block h4 {
+            font-size: 1.05rem;
+            margin-bottom: 14px;
+            color: #0b2a4a;
+        }
+        .options-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            align-items: center;
+        }
+        .options-grid label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.95rem;
+            background: #eef3fa;
+            padding: 6px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .options-grid label:hover {
+            background: #dce5f0;
+        }
+        .options-grid input[type="radio"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #1a4a7a;
+        }
+        .section-title {
+            background: #e9f0f9;
+            padding: 12px 20px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin: 30px 0 20px 0;
+            color: #0b2a4a;
+        }
+        .btn {
+            background: #1a4a7a;
+            color: white;
+            border: none;
+            padding: 12px 34px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 4px 12px rgba(26,74,122,0.25);
+        }
+        .btn:hover {
+            background: #0b3a6a;
+            transform: scale(1.02);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #1a4a7a;
+            color: #1a4a7a;
+            box-shadow: none;
+        }
+        .btn-outline:hover {
+            background: #1a4a7a;
+            color: white;
+        }
+        .btn-danger {
+            background: #b22234;
+            box-shadow: 0 4px 12px rgba(178,34,52,0.25);
+        }
+        .btn-danger:hover {
+            background: #8b1a1a;
+        }
+        .btn-success {
+            background: #1e7e34;
+            box-shadow: 0 4px 12px rgba(30,126,52,0.25);
+        }
+        .btn-success:hover {
+            background: #14632a;
+        }
+        /* admin */
+        .login-box {
+            max-width: 400px;
+            margin: 40px auto;
+            background: white;
+            padding: 35px 30px;
+            border-radius: 28px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1.5px solid #d0d9e5;
+            border-radius: 60px;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            background: #f8fafc;
+        }
+        .login-box input:focus {
+            outline: none;
+            border-color: #1a4a7a;
+            background: white;
+        }
+        .login-box .btn {
+            width: 100%;
+        }
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px,1fr));
+            gap: 16px;
+            margin: 20px 0 25px 0;
+        }
+        .stat-card {
+            background: #f1f6fd;
+            border-radius: 16px;
+            padding: 16px 12px;
+            text-align: center;
+            border: 1px solid #dfe8f2;
+        }
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a4a7a;
+        }
+        .stat-card .label {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th {
+            background: #e9f0f9;
+            color: #0b2a4a;
+            padding: 12px 8px;
+            border-bottom: 2px solid #cbd8e6;
+            white-space: nowrap;
+        }
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e9edf2;
+            text-align: center;
+        }
+        tr:hover td {
+            background: #f8faff;
+        }
+        .chart-container {
+            margin: 25px 0;
+            background: #fafcff;
+            padding: 15px;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+        }
+        canvas {
+            max-height: 300px;
+            max-width: 100%;
+        }
+        .flex-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #5a6f84;
+            font-size: 0.85rem;
+        }
+        /* responsive */
+        @media (max-width: 640px) {
+            .header h1 { font-size: 1.4rem; }
+            .tab-btn { flex: 1 1 100%; text-align: center; }
+            .question-block { padding: 16px; }
+            .options-grid label { padding: 4px 12px; font-size: 0.85rem; }
+        }
+        .toast {
+            background: #1a4a7a;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 60px;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            z-index: 999;
+            animation: slideUp 0.4s ease;
+        }
+        @keyframes slideUp {
+            from { bottom: -20px; opacity: 0; }
+            to { bottom: 30px; opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>📊 تأثير الذكاء الاصطناعي على جودة المعلومات المحاسبية</h1>
+        <p>الشركات الصناعية اليمنية · استبانة دراسة علمية</p>
+        <span class="badge">🛡️ بيانات آمنة · سرية تامة</span>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs" id="tabHeaders">
+        <button class="tab-btn active" data-tab="survey">📝 الاستبيان</button>
+        <button class="tab-btn" data-tab="admin">🔐 لوحة التحكم</button>
+    </div>
+
+    <!-- TAB: SURVEY -->
+    <div id="tab-survey" class="tab-content active">
+        <div id="surveyContainer"></div>
+        <div style="text-align: center; margin: 30px 0 10px;">
+            <button class="btn" id="submitSurvey">✅ إرسال الإجابات</button>
+        </div>
+        <div id="surveyMessage" style="text-align:center; margin-top:10px;"></div>
+    </div>
+
+    <!-- TAB: ADMIN -->
+    <div id="tab-admin" class="tab-content">
+        <!-- login -->
+        <div id="adminLogin" class="login-box">
+            <h3 style="margin-bottom:20px;">🔑 دخول المسؤول</h3>
+            <input type="text" id="adminUser" placeholder="اسم المستخدم" value="hesham7353">
+            <input type="password" id="adminPass" placeholder="كلمة المرور" value="hesham7353">
+            <button class="btn" id="adminLoginBtn">دخول</button>
+            <p style="margin-top:12px; font-size:0.8rem; opacity:0.6;">المستخدم: hesham7353</p>
+        </div>
+        <!-- admin panel -->
+        <div id="adminPanel" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <h2 style="color:#0b2a4a;">📋 لوحة التحكم الإحصائية</h2>
+                <button class="btn btn-danger" id="clearAllData">🗑️ مسح الكل</button>
+            </div>
+            <div class="admin-stats" id="statsCards"></div>
+            <div class="flex-actions">
+                <button class="btn btn-success" id="exportCSV">📥 تصدير CSV</button>
+                <button class="btn btn-success" id="exportJSON">📥 تصدير JSON</button>
+                <button class="btn btn-success" id="exportPDF">📥 تصدير PDF</button>
+            </div>
+            <div class="chart-container">
+                <h4 style="margin-bottom:10px;">📈 توزيع الإجابات (لكل عبارة)</h4>
+                <select id="chartQuestionSelect" style="padding:8px 14px; border-radius:40px; border:1px solid #ccc; margin-bottom:15px;"></select>
+                <canvas id="chartCanvas"></canvas>
+            </div>
+            <div class="table-wrap" id="responsesTableWrap">
+                <h4 style="padding:10px 0 5px 0;">📄 الإجابات المسجلة</h4>
+                <div id="responsesTable"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">© 2026 · نظام إدارة الاستبيانات والتحليل الإحصائي</div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // ---------- بيانات الاستبيان ----------
+        const surveyData = [
+            // المحور الأول: واقع استخدام تقنيات الذكاء الاصطناعي
+            // البعد الأول: الأنظمة الخبيرة
+            { id:1, section:"المحور الأول: واقع استخدام تقنيات الذكاء الاصطناعي", dim:"الأنظمة الخبيرة", text:"تستخدم الشركة أنظمة خبيرة لدعم اتخاذ القرارات المحاسبية." },
+            { id:2, section:"", dim:"الأنظمة الخبيرة", text:"تساعد الأنظمة الخبيرة في تقديم حلول سريعة للمشكلات المحاسبية المعقدة." },
+            { id:3, section:"", dim:"الأنظمة الخبيرة", text:"تسهم الأنظمة الخبيرة في تقليل الأخطاء البشرية في العمل المحاسبي." },
+            { id:4, section:"", dim:"الأنظمة الخبيرة", text:"تعتمد الشركة على قواعد معرفية واضحة عند معالجة البيانات المالية والمحاسبية." },
+            // البعد الثاني: تعلم الآلة
+            { id:5, section:"", dim:"تعلم الآلة", text:"تستخدم الشركة تطبيقات تعلم الآلة في تحليل البيانات المالية والمحاسبية." },
+            { id:6, section:"", dim:"تعلم الآلة", text:"تسهم تقنيات تعلم الآلة في أتمتة بعض المهام المحاسبية الروتينية." },
+            { id:7, section:"", dim:"تعلم الآلة", text:"تساعد تطبيقات تعلم الآلة في التنبؤ بالنتائج أو المؤشرات المالية المستقبلية." },
+            { id:8, section:"", dim:"تعلم الآلة", text:"تسهم تقنيات تعلم الآلة في رفع كفاءة معالجة كميات كبيرة من البيانات المحاسبية." },
+            // البعد الثالث: الشبكات العصبية
+            { id:9, section:"", dim:"الشبكات العصبية", text:"تستخدم الشركة تقنيات قادرة على اكتشاف الأنماط غير العادية في البيانات المالية." },
+            { id:10, section:"", dim:"الشبكات العصبية", text:"تساعد الشبكات العصبية الاصطناعية في كشف الغش أو الاحتيال المالي." },
+            { id:11, section:"", dim:"الشبكات العصبية", text:"تسهم الشبكات العصبية الاصطناعية في تحسين دقة التحليل المالي والمحاسبي." },
+            { id:12, section:"", dim:"الشبكات العصبية", text:"تدعم هذه التقنيات قدرة الشركة على تحليل البيانات المعقدة بصورة أكثر فاعلية." },
+            // البعد الرابع: الخوارزميات الجينية
+            { id:13, section:"", dim:"الخوارزميات الجينية", text:"تستخدم الشركة تقنيات ذكية للمفاضلة بين البدائل المحاسبية والمالية." },
+            { id:14, section:"", dim:"الخوارزميات الجينية", text:"تساعد الخوارزميات الجينية في الوصول إلى حلول مثلى للمشكلات المالية." },
+            { id:15, section:"", dim:"الخوارزميات الجينية", text:"تسهم هذه التقنيات في تحسين تخصيص الموارد داخل الشركة." },
+            { id:16, section:"", dim:"الخوارزميات الجينية", text:"تساعد الخوارزميات الجينية في خفض التكاليف وتحسين الكفاءة التشغيلية." },
+            // المحور الثاني: جودة المعلومات المحاسبية
+            { id:17, section:"المحور الثاني: جودة المعلومات المحاسبية", dim:"الملاءمة", text:"تسهم تقنيات الذكاء الاصطناعي في توفير معلومات محاسبية مفيدة لاتخاذ القرار." },
+            { id:18, section:"", dim:"الملاءمة", text:"تساعد التقنيات الذكية في تقديم معلومات محاسبية ذات قيمة تنبؤية للمستقبل." },
+            { id:19, section:"", dim:"الملاءمة", text:"ترفع تطبيقات الذكاء الاصطناعي من قدرة المعلومات المحاسبية على تأكيد التوقعات السابقة." },
+            { id:20, section:"", dim:"التمثيل الصادق", text:"يساهم استخدام الذكاء الاصطناعي في تقليل الأخطاء الجوهرية في المعلومات المحاسبية." },
+            { id:21, section:"", dim:"التمثيل الصادق", text:"يساعد الذكاء الاصطناعي في عرض المعلومات المحاسبية بصورة أكثر حيادًا وموضوعية." },
+            { id:22, section:"", dim:"التمثيل الصادق", text:"يسهم الذكاء الاصطناعي في تحسين اكتمال المعلومات المحاسبية ودقتها." },
+            { id:23, section:"", dim:"القابلية للمقارنة", text:"تساعد تقنيات الذكاء الاصطناعي في توحيد معالجة البيانات المحاسبية داخل الشركة." },
+            { id:24, section:"", dim:"القابلية للمقارنة", text:"تسهم هذه التقنيات في تسهيل مقارنة الأداء المالي بين الفترات المختلفة." },
+            { id:25, section:"", dim:"القابلية للمقارنة", text:"تعزز تطبيقات الذكاء الاصطناعي إمكانية مقارنة بيانات الشركة مع شركات أخرى." },
+            { id:26, section:"", dim:"القابلية للتحقق", text:"تسهم تقنيات الذكاء الاصطناعي في تسهيل فحص البيانات والتحقق من صحتها." },
+            { id:27, section:"", dim:"القابلية للتحقق", text:"تساعد الأنظمة الذكية في دعم أعمال التدقيق والمراجعة الداخلية." },
+            { id:28, section:"", dim:"القابلية للتحقق", text:"تزيد تطبيقات الذكاء الاصطناعي من موثوقية النتائج المحاسبية عند مراجعتها." },
+            { id:29, section:"", dim:"التوقيت المناسب", text:"تساعد تقنيات الذكاء الاصطناعي في سرعة إعداد التقارير المحاسبية." },
+            { id:30, section:"", dim:"التوقيت المناسب", text:"تسهم التقنيات الذكية في توفير المعلومات المحاسبية في الوقت المناسب لاتخاذ القرار." },
+            { id:31, section:"", dim:"التوقيت المناسب", text:"تدعم أنظمة الذكاء الاصطناعي تحديث البيانات المالية بشكل مستمر أو فوري." },
+            { id:32, section:"", dim:"القابلية للفهم", text:"تسهم تقنيات الذكاء الاصطناعي في عرض المعلومات المحاسبية بصورة واضحة ومنظمة." },
+            { id:33, section:"", dim:"القابلية للفهم", text:"تساعد الأنظمة الذكية في تبسيط البيانات المالية المعقدة للمستخدمين." },
+            { id:34, section:"", dim:"القابلية للفهم", text:"تؤدي تطبيقات الذكاء الاصطناعي إلى تحسين سهولة فهم التقارير المحاسبية." },
+            // المحور الثالث: معوقات
+            { id:35, section:"المحور الثالث: معوقات تطبيق تقنيات الذكاء الاصطناعي", dim:"معوقات", text:"ارتفاع تكلفة تطبيق تقنيات الذكاء الاصطناعي يعد عائقًا أمام استخدامها في الشركة." },
+            { id:36, section:"", dim:"معوقات", text:"تعاني الشركة من نقص الكوادر المؤهلة للتعامل مع تقنيات الذكاء الاصطناعي." },
+            { id:37, section:"", dim:"معوقات", text:"تمثل مقاومة التغيير لدى بعض العاملين عائقًا أمام تطبيق هذه التقنيات." },
+            { id:38, section:"", dim:"معوقات", text:"ضعف البنية التحتية التقنية يحد من استخدام الذكاء الاصطناعي في الأعمال المحاسبية." },
+            { id:39, section:"", dim:"معوقات", text:"توجد مخاوف تتعلق بأمن المعلومات وحماية البيانات عند استخدام هذه التقنيات." },
+            { id:40, section:"", dim:"معوقات", text:"عدم وجود سياسات أو تشريعات واضحة تنظم استخدام الذكاء الاصطناعي داخل المؤسسات يمثل عائقًا حقيقيًا." }
+        ];
+
+        // ---------- حالة التطبيق ----------
+        let responses = [];          // { id, answer (1-5) }
+        let isAdminLogged = false;
+        let chartInstance = null;
+
+        // ---------- مراجع DOM ----------
+        const surveyContainer = document.getElementById('surveyContainer');
+        const submitBtn = document.getElementById('submitSurvey');
+        const surveyMsg = document.getElementById('surveyMessage');
+        const adminLoginDiv = document.getElementById('adminLogin');
+        const adminPanelDiv = document.getElementById('adminPanel');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const clearAllBtn = document.getElementById('clearAllData');
+        const exportCSV = document.getElementById('exportCSV');
+        const exportJSON = document.getElementById('exportJSON');
+        const exportPDF = document.getElementById('exportPDF');
+        const statsCards = document.getElementById('statsCards');
+        const responsesTable = document.getElementById('responsesTable');
+        const chartSelect = document.getElementById('chartQuestionSelect');
+        const canvas = document.getElementById('chartCanvas');
+
+        // ---------- تحميل البيانات المخزنة ----------
+        function loadResponses() {
+            const stored = localStorage.getItem('survey_responses');
+            if (stored) {
+                try { responses = JSON.parse(stored); } catch(e){ responses = []; }
+            } else {
+                responses = [];
+            }
+        }
+        function saveResponses() {
+            localStorage.setItem('survey_responses', JSON.stringify(responses));
+        }
+
+        // ---------- عرض الاستبيان ----------
+        function renderSurvey() {
+            let html = '';
+            let currentSection = '';
+            let currentDim = '';
+            surveyData.forEach((q, idx) => {
+                if (q.section && q.section !== currentSection) {
+                    currentSection = q.section;
+                    html += `<div class="section-title">📌 ${q.section}</div>`;
+                }
+                if (q.dim && q.dim !== currentDim && !q.section) {
+                    currentDim = q.dim;
+                    html += `<div style="font-weight:600; margin:20px 0 10px 0; color:#1a4a7a;">◈ ${q.dim}</div>`;
+                }
+                const existing = responses.find(r => r.id === q.id);
+                const val = existing ? existing.answer : 0;
+                html += `<div class="question-block">
+                    <h4>${q.id}. ${q.text}</h4>
+                    <div class="options-grid">
+                        ${[5,4,3,2,1].map(opt => `
+                            <label>
+                                <input type="radio" name="q${q.id}" value="${opt}" ${val===opt?'checked':''}>
+                                ${opt===5?'أوافق بشدة':opt===4?'أوافق':opt===3?'محايد':opt===2?'لا أوافق':'لا أوافق بشدة'}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>`;
+            });
+            surveyContainer.innerHTML = html;
+            // ربط التغييرات
+            document.querySelectorAll('.question-block input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const name = this.name; // q{id}
+                    const id = parseInt(name.replace('q',''));
+                    const value = parseInt(this.value);
+                    const idx = responses.findIndex(r => r.id === id);
+                    if (idx >= 0) {
+                        responses[idx].answer = value;
+                    } else {
+                        responses.push({ id, answer: value });
+                    }
+                    saveResponses();
+                });
+            });
+        }
+
+        // ---------- إرسال الاستبيان ----------
+        function submitSurvey() {
+            // ensure all answered
+            const answeredIds = responses.map(r => r.id);
+            let missing = surveyData.filter(q => !answeredIds.includes(q.id));
+            if (missing.length > 0) {
+                surveyMsg.innerHTML = `<span style="color:#b22234;">⚠️ يرجى الإجابة على جميع العبارات (${missing.length} عبارة متبقية).</span>`;
+                return;
+            }
+            surveyMsg.innerHTML = `<span style="color:#1e7e34;">✅ تم حفظ إجاباتك بنجاح. شكراً لمشاركتك!</span>`;
+            saveResponses();
+            // تحديث لوحة التحكم إن كانت مفتوحة
+            if (isAdminLogged) refreshAdminPanel();
+        }
+
+        // ---------- عرض لوحة التحكم ----------
+        function refreshAdminPanel() {
+            if (!isAdminLogged) return;
+            // احصائيات
+            const total = responses.length;
+            const answered = responses.filter(r => r.answer && r.answer >=1 && r.answer <=5).length;
+            document.getElementById('statsCards').innerHTML = `
+                <div class="stat-card"><div class="number">${total}</div><div class="label">إجمالي الإجابات</div></div>
+                <div class="stat-card"><div class="number">${answered}</div><div class="label">مكتملة</div></div>
+                <div class="stat-card"><div class="number">${surveyData.length}</div><div class="label">عدد العبارات</div></div>
+                <div class="stat-card"><div class="number">${Math.round((answered/surveyData.length)*100)}%</div><div class="label">نسبة الإكمال</div></div>
+            `;
+
+            // جدول الإجابات
+            let tableHtml = `<table><thead><tr><th>#</th><th>العبارة</th><th>الإجابة</th></tr></thead><tbody>`;
+            surveyData.forEach(q => {
+                const r = responses.find(res => res.id === q.id);
+                const ans = r ? r.answer : '-';
+                const label = ans===5?'أوافق بشدة':ans===4?'أوافق':ans===3?'محايد':ans===2?'لا أوافق':ans===1?'لا أوافق بشدة':'-';
+                tableHtml += `<tr><td>${q.id}</td><td style="text-align:right; font-size:0.8rem;">${q.text}</td><td>${label}</td></tr>`;
+            });
+            tableHtml += `</tbody></table>`;
+            responsesTable.innerHTML = tableHtml;
+
+            // تحديث قائمة الرسم البياني
+            chartSelect.innerHTML = '';
+            surveyData.forEach(q => {
+                const opt = document.createElement('option');
+                opt.value = q.id;
+                opt.textContent = `${q.id}. ${q.text.substring(0,50)}${q.text.length>50?'...':''}`;
+                chartSelect.appendChild(opt);
+            });
+            // رسم أول سؤال
+            if (surveyData.length) {
+                chartSelect.value = surveyData[0].id;
+                updateChart(surveyData[0].id);
+            }
+            chartSelect.onchange = function() {
+                updateChart(parseInt(this.value));
+            };
+        }
+
+        // ---------- تحديث الرسم البياني ----------
+        function updateChart(qid) {
+            const ctx = canvas.getContext('2d');
+            const labels = ['أوافق بشدة (5)','أوافق (4)','محايد (3)','لا أوافق (2)','لا أوافق بشدة (1)'];
+            const counts = [0,0,0,0,0];
+            surveyData.forEach(q => {
+                if (q.id === qid) {
+                    const r = responses.find(res => res.id === qid);
+                    if (r && r.answer >=1 && r.answer <=5) {
+                        const idx = 5 - r.answer; // 5->0, 4->1, 3->2, 2->3, 1->4
+                        counts[idx]++;
+                    }
+                }
+            });
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'عدد الإجابات',
+                        data: counts,
+                        backgroundColor: ['#1a4a7a','#2a6a9a','#6a9ac0','#aac0d0','#d0d8e0'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                    },
+                    scales: {
+                        y: { beginAtZero: true, stepSize: 1 }
+                    }
+                }
+            });
+        }
+
+        // ---------- تصدير CSV ----------
+        function exportCSVData() {
+            let csv = 'ID,العبارة,الإجابة\n';
+            surveyData.forEach(q => {
+                const r = responses.find(res => res.id === q.id);
+                const ans = r ? r.answer : '';
+                csv += `${q.id},"${q.text}",${ans}\n`;
+            });
+            downloadFile(csv, 'survey_data.csv', 'text/csv');
+        }
+
+        // ---------- تصدير JSON ----------
+        function exportJSONData() {
+            const data = surveyData.map(q => {
+                const r = responses.find(res => res.id === q.id);
+                return { id: q.id, text: q.text, answer: r ? r.answer : null };
+            });
+            downloadFile(JSON.stringify(data, null, 2), 'survey_data.json', 'application/json');
+        }
+
+        // ---------- تصدير PDF ----------
+        function exportPDFData() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'pt', 'a4');
+            doc.setFontSize(14);
+            doc.text('تقرير إجابات الاستبيان', 40, 40);
+            let y = 70;
+            surveyData.forEach((q, idx) => {
+                const r = responses.find(res => res.id === q.id);
+                const ans = r ? r.answer : 'بدون إجابة';
+                const label = ans===5?'أوافق بشدة':ans===4?'أوافق':ans===3?'محايد':ans===2?'لا أوافق':ans===1?'لا أوافق بشدة':ans;
+                const line = `${q.id}. ${q.text.substring(0,70)} ... ${label}`;
+                doc.text(line, 40, y);
+                y += 22;
+                if (y > 520) { doc.addPage(); y = 40; }
+            });
+            doc.save('survey_report.pdf');
+        }
+
+        function downloadFile(content, filename, mime) {
+            const blob = new Blob([content], { type: mime });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(()=> URL.revokeObjectURL(link.href), 1000);
+        }
+
+        // ---------- مسح البيانات ----------
+        function clearAllData() {
+            if (confirm('⚠️ هل أنت متأكد من حذف جميع الإجابات؟ لا يمكن التراجع.')) {
+                responses = [];
+                saveResponses();
+                renderSurvey();
+                if (isAdminLogged) refreshAdminPanel();
+                surveyMsg.innerHTML = `<span style="color:#b22234;">🗑️ تم مسح جميع الإجابات.</span>`;
+            }
+        }
+
+        // ---------- تسجيل الدخول ----------
+        function adminLogin() {
+            const user = document.getElementById('adminUser').value.trim();
+            const pass = document.getElementById('adminPass').value.trim();
+            if (user === 'hesham7353' && pass === 'hesham7353') {
+                isAdminLogged = true;
+                adminLoginDiv.style.display = 'none';
+                adminPanelDiv.style.display = 'block';
+                refreshAdminPanel();
+            } else {
+                alert('❌ اسم المستخدم أو كلمة المرور غير صحيحة.');
+            }
+        }
+
+        // ---------- التبويب ----------
+        function initTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const tab = this.dataset.tab;
+                    document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+                    document.getElementById(`tab-${tab}`).classList.add('active');
+                    if (tab === 'admin' && isAdminLogged) refreshAdminPanel();
+                });
+            });
+        }
+
+        // ---------- تهيئة ----------
+        function init() {
+            loadResponses();
+            renderSurvey();
+            initTabs();
+
+            submitBtn.addEventListener('click', submitSurvey);
+
+            adminLoginBtn.addEventListener('click', adminLogin);
+            document.getElementById('adminUser').addEventListener('keypress', (e) => { if(e.key==='Enter') adminLogin(); });
+            document.getElementById('adminPass').addEventListener('keypress', (e) => { if(e.key==='Enter') adminLogin(); });
+
+            clearAllBtn.addEventListener('click', clearAllData);
+            exportCSV.addEventListener('click', exportCSVData);
+            exportJSON.addEventListener('click', exportJSONData);
+            exportPDF.addEventListener('click', exportPDFData);
+
+            // إذا كان هناك بيانات مسج
